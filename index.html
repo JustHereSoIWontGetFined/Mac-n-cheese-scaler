@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mac &amp; Cheese — Recipe Scaler</title>
+<style>
+  :root {
+    --cheese-dark: #2e1f00;
+    --cheese-mid: #4a3300;
+    --cheese-light: #6b4d00;
+    --cheese-glow: #e8a020;
+    --cheese-pale: #f5dfa0;
+    --cheddar: #f0a500;
+    --cheddar-dim: #b87d00;
+    --text: #f0e4c8;
+    --text-dim: #a8916a;
+    --bg: #1a1000;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    text-align: center;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .card {
+    background: var(--cheese-dark);
+    border: 1px solid var(--cheese-mid);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    width: 100%;
+    max-width: 540px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* --- Serving control --- */
+  .size-control { text-align: center; }
+
+  .size-control label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  .size-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .size-row input {
+    width: 5.5rem;
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    padding: 0.4rem;
+    border: 2px solid var(--cheese-light);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--cheddar);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .size-row input:focus { border-color: var(--cheese-glow); }
+
+  .serving-label {
+    font-size: 1rem;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  .slider-wrap {
+    position: relative;
+    width: 100%;
+    margin-bottom: 0.3rem;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--cheese-mid);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--cheese-glow);
+    border: 2px solid var(--cheese-pale);
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(232, 160, 32, 0.4);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--cheese-glow);
+    border: 2px solid var(--cheese-pale);
+    cursor: pointer;
+  }
+
+  .preset-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-top: 0.75rem;
+  }
+  .preset-row button {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--cheese-mid);
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .preset-row button:hover, .preset-row button.active {
+    background: var(--cheese-mid);
+    color: var(--text);
+    border-color: var(--cheese-light);
+  }
+
+  .scale-badge {
+    display: inline-block;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--cheddar-dim);
+    background: rgba(240, 165, 0, 0.08);
+    padding: 0.2rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  /* --- Ingredient list --- */
+  .section-title {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cheese-glow);
+    margin-bottom: 1rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--cheese-mid);
+  }
+
+  .ingredient {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid rgba(107, 77, 0, 0.25);
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .ingredient:last-child { border-bottom: none; }
+
+  .ing-name {
+    font-size: 0.95rem;
+    color: var(--text);
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ing-note {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-left: 0.3rem;
+  }
+
+  .ing-amount {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.95rem;
+    color: var(--cheddar);
+    text-align: right;
+    flex: 0 1 auto;
+    word-break: break-word;
+  }
+
+  .to-taste {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cheese-glow);
+    background: rgba(232, 160, 32, 0.12);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+  }
+
+  .tip {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+    padding: 0.75rem;
+    background: rgba(240, 165, 0, 0.05);
+    border-left: 3px solid var(--cheddar-dim);
+    border-radius: 0 8px 8px 0;
+  }
+
+  .footer {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    text-align: center;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 500px) {
+    .card { padding: 1.25rem 1rem; }
+    h1 { font-size: 1.4rem; }
+    .size-row input { font-size: 1.3rem; width: 4.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🧀 Mac &amp; Cheese</h1>
+<p class="subtitle">Adjust the serving size and watch the recipe scale</p>
+
+<!-- Serving selector -->
+<div class="card size-control">
+  <label for="servingInput">Servings</label>
+  <div class="size-row">
+    <input type="number" id="servingInput" value="4" min="1" max="20" step="1">
+    <span class="serving-label">people</span>
+  </div>
+  <div class="slider-wrap">
+    <input type="range" id="servingSlider" min="1" max="20" step="1" value="4">
+  </div>
+  <div class="preset-row">
+    <button data-servings="1">1</button>
+    <button data-servings="2">2</button>
+    <button data-servings="4" class="active">4</button>
+    <button data-servings="8">8</button>
+    <button data-servings="12">12</button>
+    <button data-servings="20">20</button>
+  </div>
+  <div class="scale-badge" id="scaleBadge">1.00×</div>
+</div>
+
+<!-- Pasta -->
+<div class="card">
+  <div class="section-title">Pasta</div>
+  <div id="pastaList"></div>
+</div>
+
+<!-- Sauce -->
+<div class="card">
+  <div class="section-title">Cheese Sauce</div>
+  <div id="sauceList"></div>
+  <div class="tip">
+    <strong>Tip:</strong> Shred the cheese yourself — pre-shredded cheese contains anti-caking agents that make the sauce grainy. Add it off the heat and stir gently for the silkiest result.
+  </div>
+</div>
+
+<!-- Seasonings -->
+<div class="card">
+  <div class="section-title">Seasonings</div>
+  <div id="seasoningList"></div>
+</div>
+
+<p class="footer">Base recipe: 4 servings</p>
+
+<script>
+  // ---- Base recipe at 4 servings ----
+  const BASE_SERVINGS = 4;
+
+  const pasta = [
+    { name: "Elbow Macaroni", base_g: 455, base_lb: 1,   unit: "g",  altUnit: "lb"  },
+    { name: "Salt",           toTaste: true },
+  ];
+
+  const sauce = [
+    { name: "Whole Milk",            base_ml: 480,  base_cup: 2,    unit: "ml", altUnit: "cup" },
+    { name: "Heavy Cream",           base_ml: 240,  base_cup: 1,    unit: "ml", altUnit: "cup" },
+    { name: "Unsalted Butter",       base_g:  55,   base_tbsp: 4,   unit: "g",  altUnit: "tbsp" },
+    { name: "All-Purpose Flour",     base_g:  35,   base_cup: 0.25, unit: "g",  altUnit: "cup"  },
+    { name: "Extra-Sharp Cheddar",   base_g: 400,   base_cup: 5,    unit: "g",  altUnit: "cup", note: "shredded" },
+    { name: "Sour Cream",            base_g:  80,   base_cup: 1/3,  unit: "g",  altUnit: "cup"  },
+  ];
+
+  const seasonings = [
+    { name: "Cracked Black Pepper",  base_tsp: 1    },
+    { name: "Dry Mustard",           base_tsp: 2    },
+    { name: "Ground Nutmeg",         base_tsp: 0.5  },
+    { name: "Worcestershire Sauce",  base_tsp: 2    },
+    { name: "Cayenne Pepper",        base_tsp: 0.25 },
+  ];
+
+  // ---- Formatting helpers ----
+  function frac(n) {
+    if (n === 0) return "0";
+    const whole = Math.floor(n);
+    const rem = n - whole;
+    const fracs = [
+      [1/8, "⅛"], [1/4, "¼"], [1/3, "⅓"], [3/8, "⅜"],
+      [1/2, "½"], [5/8, "⅝"], [2/3, "⅔"], [3/4, "¾"], [7/8, "⅞"]
+    ];
+    let best = null, bestDist = 0.04;
+    for (const [val, sym] of fracs) {
+      const d = Math.abs(rem - val);
+      if (d < bestDist) { bestDist = d; best = sym; }
+    }
+    if (best) return whole ? `${whole} ${best}` : best;
+    return whole ? (rem < 0.04 ? `${whole}` : n.toFixed(1)) : n.toFixed(1);
+  }
+
+  function fmt(value, unit) {
+    if (unit === "tsp" && value >= 3) {
+      return `${frac(value / 3)} tbsp`;
+    }
+    if (unit === "tsp") {
+      return `${frac(value)} tsp`;
+    }
+    if (unit === "tbsp") {
+      return `${frac(value)} tbsp`;
+    }
+    if (unit === "cup" && value >= 1) {
+      return `${frac(value)} cup`;
+    }
+    if (unit === "cup") {
+      return `${frac(value)} cup`;
+    }
+    if (unit === "ml" && value >= 240) {
+      return `${frac(value / 240)} cup (${Math.round(value)} ml)`;
+    }
+    if (unit === "ml") {
+      return `${Math.round(value)} ml`;
+    }
+    if (unit === "g") {
+      return `${Math.round(value)} g`;
+    }
+    return `${frac(value)} ${unit}`;
+  }
+
+  function fmtWeight(base_g, base_lb, scale) {
+    const g = base_g * scale;
+    const lb = base_lb * scale;
+    if (lb >= 1) return `${frac(lb)} lb (${Math.round(g)} g)`;
+    const oz = lb * 16;
+    return `${frac(oz)} oz (${Math.round(g)} g)`;
+  }
+
+  function fmtVolume(base_ml, base_cup, scale) {
+    const cups = base_cup * scale;
+    const ml = base_ml * scale;
+    if (cups >= 0.25) return `${frac(cups)} cup${cups !== 1 ? 's' : ''} (${Math.round(ml)} ml)`;
+    return `${Math.round(ml)} ml`;
+  }
+
+  function fmtButter(base_g, base_tbsp, scale) {
+    const tbsp = base_tbsp * scale;
+    const g = base_g * scale;
+    if (tbsp >= 8) {
+      const sticks = tbsp / 8;
+      return `${frac(sticks)} stick${sticks !== 1 ? 's' : ''} (${Math.round(g)} g)`;
+    }
+    return `${frac(tbsp)} tbsp (${Math.round(g)} g)`;
+  }
+
+  function fmtFlour(base_g, base_cup, scale) {
+    const cups = base_cup * scale;
+    const g = base_g * scale;
+    if (cups >= 0.25) return `${frac(cups)} cup (${Math.round(g)} g)`;
+    const tbsp = cups * 16;
+    return `${frac(tbsp)} tbsp (${Math.round(g)} g)`;
+  }
+
+  function fmtSourCream(base_g, base_cup, scale) {
+    const cups = base_cup * scale;
+    const g = base_g * scale;
+    if (cups >= 0.25) return `${frac(cups)} cup (${Math.round(g)} g)`;
+    const tbsp = cups * 16;
+    return `${frac(tbsp)} tbsp (${Math.round(g)} g)`;
+  }
+
+  // ---- Render a list of ingredients ----
+  function renderIngredients(list, scale) {
+    return list.map(ing => {
+      if (ing.toTaste) {
+        return `<div class="ingredient">
+          <span class="ing-name">${ing.name}<span class="to-taste">to taste</span></span>
+          <span class="ing-amount">—</span>
+        </div>`;
+      }
+
+      let display;
+      if (ing.name === "Elbow Macaroni") {
+        display = fmtWeight(ing.base_g, ing.base_lb, scale);
+      } else if (ing.name === "Whole Milk" || ing.name === "Heavy Cream") {
+        display = fmtVolume(ing.base_ml, ing.base_cup, scale);
+      } else if (ing.name === "Unsalted Butter") {
+        display = fmtButter(ing.base_g, ing.base_tbsp, scale);
+      } else if (ing.name === "All-Purpose Flour") {
+        display = fmtFlour(ing.base_g, ing.base_cup, scale);
+      } else if (ing.name === "Extra-Sharp Cheddar") {
+        const cups = ing.base_cup * scale;
+        const g = ing.base_g * scale;
+        display = `${frac(cups)} cup${cups !== 1 ? 's' : ''} (${Math.round(g)} g)`;
+      } else if (ing.name === "Sour Cream") {
+        display = fmtSourCream(ing.base_g, ing.base_cup, scale);
+      } else if (ing.base_tsp !== undefined) {
+        display = fmt(ing.base_tsp * scale, "tsp");
+      }
+
+      const noteHtml = ing.note ? `<span class="ing-note">(${ing.note})</span>` : "";
+      return `<div class="ingredient">
+        <span class="ing-name">${ing.name}${noteHtml}</span>
+        <span class="ing-amount">${display}</span>
+      </div>`;
+    }).join("");
+  }
+
+  // ---- State ----
+  let currentServings = BASE_SERVINGS;
+
+  // ---- DOM refs ----
+  const servingInput  = document.getElementById("servingInput");
+  const servingSlider = document.getElementById("servingSlider");
+  const scaleBadge    = document.getElementById("scaleBadge");
+  const presetBtns    = document.querySelectorAll(".preset-row button");
+
+  // ---- Render ----
+  function render() {
+    const scale = currentServings / BASE_SERVINGS;
+    scaleBadge.textContent = `${scale.toFixed(2)}×`;
+
+    document.getElementById("pastaList").innerHTML     = renderIngredients(pasta, scale);
+    document.getElementById("sauceList").innerHTML     = renderIngredients(sauce, scale);
+    document.getElementById("seasoningList").innerHTML = renderIngredients(seasonings, scale);
+
+    presetBtns.forEach(b => {
+      const ps = parseInt(b.dataset.servings, 10);
+      b.classList.toggle("active", ps === currentServings);
+    });
+  }
+
+  function setServings(n) {
+    currentServings = Math.min(20, Math.max(1, Math.round(n)));
+    servingInput.value = currentServings;
+    servingSlider.value = currentServings;
+    render();
+  }
+
+  // ---- Events ----
+  servingInput.addEventListener("input", () => {
+    const v = parseInt(servingInput.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 20) {
+      currentServings = v;
+      servingSlider.value = v;
+      render();
+    }
+  });
+
+  servingSlider.addEventListener("input", () => {
+    currentServings = parseInt(servingSlider.value, 10);
+    servingInput.value = currentServings;
+    render();
+  });
+
+  presetBtns.forEach(btn => btn.addEventListener("click", () => {
+    setServings(parseInt(btn.dataset.servings, 10));
+  }));
+
+  // ---- Init ----
+  render();
+</script>
+</body>
+</html>
