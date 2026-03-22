@@ -175,13 +175,38 @@
   .ingredient {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     padding: 0.55rem 0;
     border-bottom: 1px solid rgba(107, 77, 0, 0.25);
     gap: 0.75rem;
     flex-wrap: wrap;
+    cursor: pointer;
+    user-select: none;
   }
   .ingredient:last-child { border-bottom: none; }
+  .ingredient.checked .ing-name,
+  .ingredient.checked .ing-amount { opacity: 0.35; text-decoration: line-through; }
+  .ingredient.checked .ing-note { opacity: 0.35; }
+
+  .ing-check {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--cheese-light);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .ingredient.checked .ing-check {
+    background: var(--cheese-glow);
+    border-color: var(--cheese-glow);
+  }
 
   .ing-name {
     font-size: 0.95rem;
@@ -306,8 +331,8 @@
     { name: "Heavy Cream",           base_ml: 240,  base_cup: 1,    unit: "ml", altUnit: "cup" },
     { name: "Unsalted Butter",       base_g:  55,   base_tbsp: 4,   unit: "g",  altUnit: "tbsp" },
     { name: "All-Purpose Flour",     base_g:  35,   base_cup: 0.25, unit: "g",  altUnit: "cup"  },
-    { name: "Extra-Sharp Cheddar",   base_g: 400,   base_cup: 5,    unit: "g",  altUnit: "cup", note: "shredded" },
     { name: "Sour Cream",            base_g:  80,   base_cup: 1/3,  unit: "g",  altUnit: "cup"  },
+    { name: "Extra-Sharp Cheddar",   base_g: 400,   base_cup: 5,    unit: "g",  altUnit: "cup", note: "shredded" },
   ];
 
   const seasonings = [
@@ -405,11 +430,19 @@
     return `${frac(tbsp)} tbsp (${Math.round(g)} g)`;
   }
 
+  // ---- Checked state ----
+  const checked = new Set();
+
   // ---- Render a list of ingredients ----
   function renderIngredients(list, scale) {
     return list.map(ing => {
+      const isChecked = checked.has(ing.name);
+      const checkedClass = isChecked ? " checked" : "";
+      const checkMark = isChecked ? "✓" : "";
+
       if (ing.toTaste) {
-        return `<div class="ingredient">
+        return `<div class="ingredient${checkedClass}" data-name="${ing.name}">
+          <span class="ing-check">${checkMark}</span>
           <span class="ing-name">${ing.name}<span class="to-taste">to taste</span></span>
           <span class="ing-amount">—</span>
         </div>`;
@@ -435,12 +468,25 @@
       }
 
       const noteHtml = ing.note ? `<span class="ing-note">(${ing.note})</span>` : "";
-      return `<div class="ingredient">
+      return `<div class="ingredient${checkedClass}" data-name="${ing.name}">
+        <span class="ing-check">${checkMark}</span>
         <span class="ing-name">${ing.name}${noteHtml}</span>
         <span class="ing-amount">${display}</span>
       </div>`;
     }).join("");
   }
+
+  // ---- Toggle checked on click ----
+  document.addEventListener("click", e => {
+    const row = e.target.closest(".ingredient[data-name]");
+    if (!row) return;
+    const name = row.dataset.name;
+    if (checked.has(name)) checked.delete(name);
+    else checked.add(name);
+    row.classList.toggle("checked");
+    const box = row.querySelector(".ing-check");
+    if (box) box.textContent = checked.has(name) ? "✓" : "";
+  });
 
   // ---- State ----
   let currentServings = BASE_SERVINGS;
